@@ -87,12 +87,16 @@ python Code/Demo_Ghost_vs_Hero.py
 
 This simulation implements 3D vector-based guidance laws.
 
+<img width="1200" height="800" alt="image" src="https://github.com/user-attachments/assets/d62b9bca-512e-41f1-b749-209d1ee289eb" />
+
 ### 1. Kinematics
 The simulation uses a 3-DOF point-mass model.
 *   **Relative Position ($\vec{R}$)**: $\vec{R} = \vec{P}_{target} - \vec{P}_{missile}$
 *   **Relative Velocity ($\vec{V}_{rel}$)**: $\vec{V}_{rel} = \vec{V}_{target} - \vec{V}_{missile}$
 *   **Closing Velocity ($V_c$)**: The speed at which the missile approaches the target.
     $$V_c = - \frac{\vec{R} \cdot \vec{V}_{rel}}{|\vec{R}|}$$
+
+These foundational calculations determine the geometry of the engagement at every time step. They transform the raw positions and velocities of the objects into actionable guidance metrics.Formulas:Relative Position: $\vec{R} = \vec{P}_{target} - \vec{P}_{missile}$Relative Velocity: $\vec{V}_{rel} = \vec{V}_{target} - \vec{V}_{missile}$Closing Velocity: $V_c = - \frac{\vec{R} \cdot \vec{V}_{rel}}{|\vec{R}|}$Implementation in Code:These are calculated inside the main simulation loop before any guidance commands are generated. In Simulation.py, specifically within the update_missile helper function, the code computes R_vec and V_vec immediately to check for intercept or miss conditions. The closing velocity ($V_c$) is also computed here to determine if the missile is closing in or falling behind.
 
 ### 2. Proportional Navigation (PN)
 Used by the **Legacy Missile**. The acceleration command ($\vec{a}_{cmd}$) is proportional to the rotation rate of the Line-of-Sight (LOS) vector. This attempts to keep the LOS angle constant (collision triangle).
@@ -103,11 +107,15 @@ Used by the **Legacy Missile**. The acceleration command ($\vec{a}_{cmd}$) is pr
     $$\vec{a}_{cmd} = N (\vec{\Omega} \times \vec{V}_{missile})$$
     *Where $N$ is the Navigation Constant (typically 3-5).*
 
+This is the standard guidance law used by the "Legacy" missile. It relies solely on the rotation of the Line-of-Sight (LOS) vector.Formulas:LOS Rotation Rate: $\vec{\Omega} = \frac{\vec{R} \times \vec{V}_{rel}}{|\vec{R}|^2}$Guidance Command: $\vec{a}_{cmd} = N (\vec{\Omega} \times \vec{V}_{missile})$Implementation in Code:This logic resides in Guidance.py. The function proportional_navigation calculates the cross product of the relative position and velocity to find $\vec{\Omega}$ (Omega). It then computes the acceleration command accel_cmd perpendicular to the missile's velocity vector.
+
 ### 3. Augmented Proportional Navigation (APN)
 Used by the **Modern Missile**. APN improves upon PN by accounting for the target's acceleration ($\vec{a}_{target}$), reducing the guidance lag against maneuvering targets.
 
 *   **Guidance Command**:
     $$\vec{a}_{cmd} = N (\vec{\Omega} \times \vec{V}_{missile}) + \frac{N}{2} \vec{a}_{target}$$
+
+This is the advanced guidance law used by the "Modern" missile (the "Hero"). It adds a term to account for the target's acceleration, allowing the missile to "lead" the target during high-G turns.Formula:Guidance Command: $\vec{a}_{cmd} = N (\vec{\Omega} \times \vec{V}_{missile}) + \frac{N}{2} \vec{a}_{target}$Implementation in Code:This is also in Guidance.py. The proportional_navigation function checks if the optional argument target_accel is provided. If it is not None, the code adds the augmentation term (N / 2.0) * target_accel to the standard PN command. The simulation passes the target's true acceleration to this function only for the modern missile.
 
 ### 4. G-Force Limiting
 Real missiles have structural and aerodynamic limits. The simulation clamps the commanded acceleration magnitude:
@@ -115,6 +123,8 @@ $$|\vec{a}_{cmd}| \le G_{limit} \cdot 9.81 m/s^2$$
 
 *   **Legacy Limit**: 25 Gs (Standard Airframe)
 *   **Modern Limit**: 60 Gs (Thrust Vectoring)
+
+This acts as the physical constraint on the missile's airframe, clamping the "ideal" guidance command to what is physically possible.Formula:Constraint: $|\vec{a}_{cmd}| \le G_{limit} \cdot 9.81$Implementation in Code:This is applied in Objects.py within the Missile.update method. After receiving the desired accel_cmd from the guidance law, the code calculates its magnitude (accel_mag). If this magnitude exceeds self.accel_limit, the vector is scaled down (normalized and multiplied by the limit) to ensure the structural limit is respected.
 
 ## 📂 File Structure
 
