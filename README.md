@@ -48,13 +48,29 @@ Launch the main application to experiment with parameters, control the target, a
 python Code/Main.py
 ```
 
+## Constant
+<img width="1598" height="964" alt="image" src="https://github.com/user-attachments/assets/dec5c868-ee32-4b4a-8e13-293a3d92e7d0" />
+
+## Sine Wave 
+<img width="1595" height="958" alt="image" src="https://github.com/user-attachments/assets/3fe70c0c-854d-4ca9-8778-f7e52326f476" />
+
+## Circular
+<img width="1587" height="963" alt="image" src="https://github.com/user-attachments/assets/aa159357-1d1f-4185-837c-be7cf3122756" />
+
+## User Down and right
+<img width="1590" height="964" alt="image" src="https://github.com/user-attachments/assets/e48ab649-f73a-4878-9381-d4f3ac633aa9" />
+
+
 **2. Cinematic "Ghost vs. Hero" Demo:**
 Watch a pre-configured high-G engagement scenario with a fighter jet HUD overlay.
 ```bash
 python Code/Demo_Ghost_vs_Hero.py
 ```
 
-## 🎮 Controls
+## Ghost Vs Hero
+<img width="865" height="861" alt="image" src="https://github.com/user-attachments/assets/a14a7c5a-58f0-4bb3-a2d6-e60b9f85931e" />
+
+## 🎮 Controls (For the 4th Option)
 
 | Key | Action |
 | :--- | :--- |
